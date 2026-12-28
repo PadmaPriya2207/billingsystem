@@ -1,0 +1,10 @@
+<svg width="160" height="40" viewBox="0 0 160 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="40" height="40" rx="11" fill="#302B29"/>
+  <path d="M9 26.5H31" stroke="#D7A54A" stroke-width="1.75" stroke-linecap="round"/>
+  <path d="M12.5 30H27.5" stroke="#FFB28D" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M12.5 26.5C12.5 22.3579 15.8579 19 20 19C24.1421 19 27.5 22.3579 27.5 26.5" fill="#F26B50"/>
+  <path d="M20 10.5V14" stroke="#FFB28D" stroke-width="1.75" stroke-linecap="round"/>
+  <path d="M13.2 13.6L15.4 15.9" stroke="#FFB28D" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M26.8 13.6L24.6 15.9" stroke="#FFB28D" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="50" y="25" fill="#302B29" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.4">SUNSET LUXE</text>
+</svg>

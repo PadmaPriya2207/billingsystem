@@ -1,0 +1,11 @@
+# Database credentials
+db.php
+.env
+
+# Database backups
+*.sql
+*.sql.zip
+
+# Temporary files
+*.log
+.DS_Store
