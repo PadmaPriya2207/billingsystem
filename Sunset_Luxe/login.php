@@ -3,41 +3,56 @@
 session_start();
 require_once 'db.php';
 
-if (isset($_SESSION['admin_id'])) {
-    header("Location: products.php");
-    exit;
-}
+$error = '';
 
-$error = "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = trim($_POST["username"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-    $stmt = $conn->prepare(
-        "SELECT admin_id, username, password_hash FROM admins WHERE username = ?"
-    );
+    if ($username === '' || $password === '') {
+        $error = 'Please enter username and password.';
+    } else {
 
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
+        $stmt = $conn->prepare(
+            "SELECT admin_id, username, password_hash
+             FROM admins
+             WHERE username = ?
+             LIMIT 1"
+        );
 
-    $result = $stmt->get_result();
+        if ($stmt) {
+            $stmt->bind_param("s", $username);
+            $stmt->execute();
 
-    if ($admin = $result->fetch_assoc()) {
-        if (password_verify($password, $admin["password_hash"])) {
-            session_regenerate_id(true);
+            $result = $stmt->get_result();
 
-            $_SESSION["admin_id"] = $admin["admin_id"];
-            $_SESSION["username"] = $admin["username"];
+            if ($admin = $result->fetch_assoc()) {
+
+                if (password_verify($password, $admin['password_hash'])) {
+
+                    session_regenerate_id(true);
+
+                    $_SESSION['admin_id'] = $admin['admin_id'];
+                    $_SESSION['username'] = $admin['username'];
+
+                    header("Location: dashboard.php");
+                    exit;
+
+                } else {
+                    $error = 'Invalid username or password.';
+                }
+
+            } else {
+                $error = 'Invalid username or password.';
+            }
 
             $stmt->close();
-            header("Location: products.php");
-            exit;
+
+        } else {
+            $error = 'Unable to process login. Please try again.';
         }
     }
-
-    $error = "Invalid username or password.";
-    $stmt->close();
 }
 ?>
 
@@ -46,121 +61,70 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign In — SUNSET LUXE</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<title>Login | Sunset Luxe</title>
 
 <style>
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
-    font-family: 'DM Sans', sans-serif;
-    background: #f7f1e9;
-    color: #302b29;
-}
-
-.login-split {
-    display: flex;
+    font-family: Arial, sans-serif;
     min-height: 100vh;
-}
-
-.login-hero {
-    width: 55%;
-    min-height: 100vh;
-    position: relative;
-    background:
-        linear-gradient(90deg, rgba(35,24,15,.45), rgba(35,24,15,.08)),
-        url('images/login-hero.jpg') center/cover no-repeat;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 55px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.brand h2 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 22px;
-    letter-spacing: 3px;
-    margin: 0;
-}
-
-.brand p {
-    font-size: 12px;
-    margin: 5px 0;
-    color: #f8e7d8;
-}
-
-.hero-content {
-    max-width: 480px;
-    margin-bottom: 45px;
-}
-
-.hero-content .tag {
-    color: #ffc29b;
-    font-weight: 700;
-    font-size: 13px;
-}
-
-.hero-content h1 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 43px;
-    line-height: 1.2;
-    color: #ffffff;
-}
-
-.hero-content p {
-    color: #fff1e6;
-    line-height: 1.8;
-    font-size: 15px;
-}
-
-.login-panel {
-    width: 45%;
+    background: #f8f3ec;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 35px;
-    background: #faf7f2;
 }
 
-.login-box {
-    width: 100%;
-    max-width: 390px;
+.login-container {
+    display: flex;
+    width: 850px;
+    max-width: 95%;
+    min-height: 520px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
 }
 
-.login-box h2 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 30px;
-    margin-bottom: 10px;
+.login-image {
+    width: 45%;
+    background:
+        linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)),
+        url('images/login-hero.jpg') center/cover no-repeat;
+}
+
+.login-section {
+    width: 55%;
+    padding: 65px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+h1 {
     color: #76552f;
+    font-size: 28px;
+    margin-bottom: 12px;
 }
 
 .subtitle {
-    color: #766b61;
+    color: #777;
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.6;
     margin-bottom: 30px;
-}
-
-.form-group {
-    margin-bottom: 20px;
 }
 
 label {
     display: block;
-    font-size: 13px;
-    font-weight: 600;
     margin-bottom: 8px;
+    color: #444;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 input {
@@ -178,7 +142,43 @@ input:focus {
     box-shadow: 0 0 0 3px #a77b4920;
 }
 
-button {
+.form-group {
+    margin-bottom: 20px;
+}
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 50px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: #76552f !important;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+.password-toggle:hover {
+    background: transparent !important;
+}
+
+button[type="submit"] {
     width: 100%;
     padding: 15px;
     border: none;
@@ -188,51 +188,36 @@ button {
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .2s;
 }
 
-button:hover {
+button[type="submit"]:hover {
     background: #5e4224;
 }
 
 .error {
-    background: #fff0ed;
-    color: #b42318;
+    color: #c0392b;
+    background: #fdecea;
     padding: 12px;
     border-radius: 5px;
+    margin-bottom: 18px;
     font-size: 13px;
-    margin-bottom: 20px;
 }
 
 .footer-text {
-    margin-top: 28px;
-    font-size: 12px;
-    color: #8b7d70;
+    margin-top: 30px;
     text-align: center;
+    color: #999;
+    font-size: 11px;
 }
 
-@media (max-width: 800px) {
-    .login-split {
-        flex-direction: column;
+@media (max-width: 650px) {
+    .login-image {
+        display: none;
     }
 
-    .login-hero {
+    .login-section {
         width: 100%;
-        min-height: 320px;
-        padding: 30px;
-    }
-
-    .hero-content {
-        margin: 65px 0 10px;
-    }
-
-    .hero-content h1 {
-        font-size: 30px;
-    }
-
-    .login-panel {
-        width: 100%;
-        padding: 45px 25px;
+        padding: 40px 25px;
     }
 }
 </style>
@@ -240,85 +225,100 @@ button:hover {
 
 <body>
 
-<div class="login-split">
+<div class="login-container">
 
-    <section class="login-hero">
+    <div class="login-image"></div>
 
-        <div class="brand">
-            <div>
-                <h2>SUNSET LUXE</h2>
-                <p>Modern Retail Atelier</p>
+    <section class="login-section">
+
+        <h1>Welcome back</h1>
+
+        <p class="subtitle">
+            Sign in to access your store dashboard,
+            billing studio, and live inventory.
+        </p>
+
+        <?php if ($error !== ''): ?>
+            <div class="error">
+                <?php echo htmlspecialchars($error); ?>
             </div>
-        </div>
+        <?php endif; ?>
 
-        <div class="hero-content">
-            <p class="tag">SMART BILLING & INVENTORY</p>
+        <form method="POST" action="">
 
-            <h1>Retail operations, composed with quiet clarity.</h1>
+            <div class="form-group">
+                <label for="username">Username</label>
 
-            <p>
-                Manage curated stock, issue GST-ready invoices
-                in seconds, and monitor revenue performance
-                from one beautiful workspace.
-            </p>
-        </div>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
 
-    </section>
+            <div class="form-group">
 
-    <section class="login-panel">
+                <label for="password">Password</label>
 
-        <div class="login-box">
+                <div class="password-wrapper">
 
-            <h2>Welcome back</h2>
-
-            <p class="subtitle">
-                Sign in to access your store dashboard,
-                billing studio, and live inventory.
-            </p>
-
-            <?php if ($error !== ''): ?>
-                <div class="error">
-                    <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
-                </div>
-            <?php endif; ?>
-
-            <form method="POST" action="login.php">
-
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="Enter your username"
-                        autocomplete="username"
-                        required>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
                     <input
                         type="password"
                         id="password"
                         name="password"
                         placeholder="Enter your password"
                         autocomplete="current-password"
-                        required>
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        id="togglePassword"
+                        class="password-toggle"
+                        aria-label="Show password"
+                    >👁</button>
+
                 </div>
 
-                <button type="submit">Sign In</button>
+            </div>
 
-            </form>
+            <button type="submit">Sign In</button>
 
-            <p class="footer-text">
-                © 2026 SUNSET LUXE · Modern Retail Atelier
-            </p>
+        </form>
 
-        </div>
+        <p class="footer-text">
+            © 2026 SUNSET LUXE · Modern Retail Atelier
+        </p>
 
     </section>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const password = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", function () {
+
+        if (password.type === "password") {
+            password.type = "text";
+            togglePassword.textContent = "🙈";
+            togglePassword.setAttribute("aria-label", "Hide password");
+        } else {
+            password.type = "password";
+            togglePassword.textContent = "👁";
+            togglePassword.setAttribute("aria-label", "Show password");
+        }
+
+    });
+
+});
+</script>
 
 </body>
 </html>
