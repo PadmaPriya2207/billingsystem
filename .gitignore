@@ -1,2 +1,11 @@
 config/db.php
 test_password.php
+*.zip
+*.sql
+*.sql.zip
+*.log
+.DS_Store
+.env
+**/db.php
+**/create_admin.php
+config/test_db.php

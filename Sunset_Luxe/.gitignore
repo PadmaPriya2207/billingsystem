@@ -1,11 +1,16 @@
 # Database credentials
 db.php
+**/db.php
 .env
 
 # Database backups
 *.sql
 *.sql.zip
+*.zip
 
 # Temporary files
 *.log
 .DS_Store
+test_password.php
+config/test_db.php
+**/create_admin.php

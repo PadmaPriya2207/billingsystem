@@ -88,8 +88,35 @@ include __DIR__ . '/header.php';
 
 <?php include __DIR__ . '/footer.php'; ?>
 <script>
-  var products = SL.getProducts();
-  var bills = SL.getBills();
+var products = [];
+var bills = [];
+
+Promise.all([
+  fetch('get_products.php').then(response => response.json()),
+  fetch('get_bills.php').then(response => response.json())
+]).then(function (data) {
+  products = data[0];
+bills = data[1];
+products = products.map(function (p) {
+  return {
+    ...p,
+    availableQuantity: p.quantity,
+   minStockLevel: p.minStockLevel,
+    soldCount: 0
+  };
+});
+
+bills = bills.map(function (b) {
+  return {
+    ...b,
+    id: b.billNo,
+    billDate: b.date,
+    totalAmount: b.grandTotal
+  };
+});
+
+var admin = SL.getAdmin();
+  
   var admin = SL.getAdmin();
 
   var hr = new Date().getHours();
@@ -191,5 +218,6 @@ include __DIR__ . '/header.php';
     type: 'bar',
     data: { labels: Object.keys(catMap).map(function (c) { return c.split(' ')[0]; }), datasets: [{ data: Object.values(catMap), backgroundColor: '#D7A54A', borderRadius: 6 }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: '#F0EAE1' } }, y: { grid: { display: false } } } }
+  });
   });
 </script>

@@ -81,46 +81,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // IMAGE VALIDATION
 
-    $sampleImages = [
-        'images/amber-candle.jpg',
-        'images/ceramic-vase.jpg',
-        'images/reed-diffuser.jpg',
-        'images/leather-tote.jpg'
-    ];
+$sampleImages = [
+    'images/amber-candle.jpg',
+    'images/ceramic-vase.jpg',
+    'images/reed-diffuser.jpg',
+    'images/leather-tote.jpg'
+];
 
-    $imagePath = $form['selected_image'];
+$imagePath = $form['selected_image'];
 
-    if (!in_array($imagePath, $sampleImages, true)) {
-        $errors[] = 'Please select a valid sample image.';
-    }
+if (!in_array($imagePath, $sampleImages, true)) {
+    $errors[] = 'Please select a valid sample image.';
+}
 
-    $uploadDir = __DIR__ . '/images/uploads/';
+$uploadDir = __DIR__ . '/images/uploads/';
 
-    if (
-        isset($_FILES['product_image']) &&
-        $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE
-    ) {
-        $file = $_FILES['product_image'];
+$allowedTypes = [
+    'image/jpeg' => 'jpg',
+    'image/png'  => 'png'
+];
 
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = 'Image upload failed. Please try again.';
-        } elseif ($file['size'] > 5 * 1024 * 1024) {
-            $errors[] = 'Image size must be less than 5 MB.';
-        } else {
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($file['tmp_name']);
+if (
+    isset($_FILES['product_image']) &&
+    $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE
+) {
+    $file = $_FILES['product_image'];
 
-            $allowedTypes = [
-                'image/jpeg' => 'jpg',
-                'image/png'  => 'png',
-                'image/webp' => 'webp'
-            ];
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $errors[] = 'Image upload failed. Please try again.';
+    } elseif ($file['size'] >= 2 * 1024 * 1024) {
+        $errors[] = 'Image size must be under 2 MB.';
+    } else {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file['tmp_name']);
 
-            if (!isset($allowedTypes[$mime])) {
-                $errors[] = 'Only JPG, PNG and WEBP images are allowed.';
-            }
+        if (!isset($allowedTypes[$mime])) {
+            $errors[] = 'Only JPG and PNG images are allowed.';
         }
     }
+}
 
     // SAVE PRODUCT INTO DATABASE
 
@@ -394,8 +393,14 @@ include __DIR__ . '/header.php';
                 type="file"
                 id="pImgFile"
                 name="product_image"
-                accept="image/jpeg,image/png,image/webp"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
             >
+           <img
+    id="imgPreview"
+    src=""
+    alt="Image Preview"
+    style="display:none; width:150px; height:150px; object-fit:cover; margin-top:10px; border-radius:8px;"
+>
         </div>
 
         <div style="font-size:12px;color:#665D58;margin:10px 0 8px;">

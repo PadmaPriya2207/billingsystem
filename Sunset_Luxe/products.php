@@ -508,6 +508,8 @@ document.getElementById('listBtn').onclick = function () {
     if (list) list.style.display = 'block';
 
 };
+// PASTE THE SORTING CODE HERE
+const sortSelect = document.getElementById('sortSelect');
 const searchBox = document.getElementById('searchBox');
 
 if (searchBox) {
@@ -525,6 +527,7 @@ if (searchBox) {
         }, 400);
     });
 }
+// LIVE PRODUCT SEARCH
 const searchBox = document.getElementById('searchBox');
 
 if (searchBox) {
@@ -533,16 +536,38 @@ if (searchBox) {
     searchBox.addEventListener('input', function () {
         clearTimeout(searchTimer);
 
-        searchTimer = setTimeout(() => {
-            const params = new URLSearchParams(window.location.search);
-            params.set('q', searchBox.value);
-            params.delete('page');
+        searchTimer = setTimeout(async function () {
+            const response = await fetch(
+                'search_products.php?q=' + encodeURIComponent(searchBox.value)
+            );
 
-            window.location.search = params.toString();
-        }, 400);
+            const products = await response.json();
+
+            const grid = document.getElementById('productGrid');
+
+            if (grid) {
+                grid.innerHTML = '';
+
+                products.forEach(function (product) {
+                    const card = document.createElement('div');
+                    card.className = 'prod-card';
+
+                    const name = document.createElement('h3');
+                    name.textContent = product.product_name;
+
+                    const category = document.createElement('p');
+                    category.textContent = product.category;
+
+                    const price = document.createElement('p');
+                    price.textContent = '₹' + product.price;
+
+                    card.append(name, category, price);
+                    grid.appendChild(card);
+                });
+            }
+        }, 300);
     });
 }
-
 // PASTE THE SORTING CODE HERE
 const sortSelect = document.getElementById('sortSelect');
 
