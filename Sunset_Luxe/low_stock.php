@@ -52,8 +52,18 @@ include __DIR__ . '/header.php';
       });
     }
 
-    function render() {
-      var products = SL.getProducts();
+    async function render() {
+      var response = await fetch("get_products.php");
+var dbProducts = await response.json();
+
+var products = SL.getProducts().map(function (p) {
+    var dbProduct = dbProducts.find(function (item) {
+    return item.name.trim().toLowerCase() === p.name.trim().toLowerCase();
+});
+    return Object.assign({}, p, {
+        image: dbProduct ? dbProduct.image : p.image
+    });
+});
       var low = 0, crit = 0, out = 0, reorderVal = 0;
       products.forEach(function (p) {
         var s = SL.stockStatus(p);

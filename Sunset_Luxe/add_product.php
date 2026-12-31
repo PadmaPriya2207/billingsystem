@@ -125,7 +125,27 @@ if (
 
     if (empty($errors)) {
 
+    $checkStmt = $conn->prepare(
+        "SELECT product_id FROM products
+         WHERE LOWER(product_name) = LOWER(?)
+         LIMIT 1"
+    );
+
+    if ($checkStmt) {
+        $checkStmt->bind_param("s", $form['product_name']);
+        $checkStmt->execute();
+        $checkStmt->store_result();
+
+        if ($checkStmt->num_rows > 0) {
+            $errors[] = 'This product name already exists.';
+        }
+
+        $checkStmt->close();
+    } else {
+        $errors[] = 'Unable to check duplicate product name.';
+    }
         // Handle uploaded image
+        if (empty($errors)) {
         if (
             isset($_FILES['product_image']) &&
             $_FILES['product_image']['error'] === UPLOAD_ERR_OK

@@ -1,23 +1,79 @@
-# SUNSET LUXE — VS Code Live Server Edition
+# Sunset Luxe – Luxury Billing & Inventory Management System
 
-This folder is **100% pure HTML5, CSS3, and Vanilla JavaScript** — it opens immediately in **VS Code Live Server** (no PHP, no XAMPP, no Node.js, no build step needed).
+## About the Project
+Sunset Luxe is a web-based luxury shopping billing and inventory management system. It helps administrators manage products, generate customer bills, track stock and maintain invoice records.
 
-## How to Open in VS Code Live Server
+## Features
+- Administrator Login and Authentication
+- Dashboard with business statistics
+- Add, View, Edit and Delete Products
+- Product Categories
+- Product Search and Pagination
+- Customer Billing
+- Automatic GST Calculation
+- Bill History and Invoice Generation
+- Print Invoice
+- Low Stock Alerts
+- Product Restocking
+- Responsive Design
 
-1. Extract this ZIP anywhere on your computer.
-2. Open the **`Sunset_Luxe_LiveServer`** folder inside **VS Code** (`File -> Open Folder...`).
-3. Right-click **`index.html`** and choose **Open with Live Server**.
-4. Click **Continue as Priya Nair (Demo)** (or sign in with `priya@sunsetluxe.com` / `sunset2026`).
+## Technologies Used
+- HTML5
+- CSS3
+- Bootstrap
+- JavaScript
+- PHP
+- MySQL
+- phpMyAdmin
+- XAMPP
+- Git and GitHub
 
-All edits (adding/editing/deleting products, generating bills, automatic stock deduction, restocking, and settings) are saved automatically in your browser's `localStorage`.
+## Database
+Database name: `sunsetluxe`
 
-## Included Pages
+Main tables:
+- admins
+- products
+- bills
+- bill_items
 
-- `index.html` — Split-screen Login
-- `dashboard.html` — Business Overview & Chart.js Analytics (Day / Week / Month)
-- `products.html` — Product Catalogue (Grid & Table toggle, Search, Sort, Edit, Delete)
-- `add_product.html` — Product Creation Studio (Image upload preview & validation)
-- `billing.html` — Smart Billing Studio POS (Auto totals, GST, discount, print/download invoice)
-- `bills.html` — Transaction History Centre
-- `low_stock.html` — Stock Intelligence Alerts & Restock
-- `settings.html` — Admin Profile & Store Preferences
+## How to Run the Project Locally
+1. Install and open XAMPP.
+2. Start Apache and MySQL.
+3. Place the `Sunset_Luxe` folder inside `htdocs`.
+4. Open phpMyAdmin.
+5. Create the database and import the exported SQL file.
+6. Configure the database connection in `db.php`.
+7. Open the following URL:
+
+`http://localhost/Sunset_Luxe/login.php`
+
+## Live Website
+https://sunsetluxe.ifree.page/
+
+## Screenshots
+Project screenshots are available in the `screenshots` folder.
+Login Page - ![](screenshots/login.png) 
+
+dashboard Page - ![](screenshots/dashboard.png)
+
+product Page - ![](screenshots/products.png)
+
+addproduct Page - ![](screenshots/addproduct.png)
+
+billing Page - ![](screenshots/billing.png)
+
+bills page - ![](screenshots/bills.png)
+low-stock page -![](screenshots/low-stock.png)
+
+settings page- ![](screenshots/settings.png)
+
+mobile product page -![](screenshots/mobileproduct.png)
+
+mobile dashboard page -![](screenshots/mobiledashboard.png)
+
+## Developer
+Developed as a Billing and Inventory Management System project.
+
+**Project Name:** Sunset Luxe  
+**Category:** Web Development
